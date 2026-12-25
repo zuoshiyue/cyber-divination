@@ -60,7 +60,7 @@
       <h2 class="panel-title" id="mode-title"><span class="idx">02</span>起卦模式</h2>
       <span class="panel-tag">MODE</span>
     </div>
-    <p class="panel-desc">本应用仅采用「三枚铜钱」起卦体系。正面（阳面）记阳，背面记阴；三正为老阳、三背为老阴，老阳老阴为动爻。</p>
+    <p class="panel-desc">起卦以「三枚铜钱」体系为准。正面（阳面）记阳，背面记阴；三正为老阳、三背为老阴，老阳老阴为动爻。另提供「手动设爻／卦象直查」两种非随机入口，供教学校验与按卦查阅。</p>
     <div class="mode-switch" id="mode-switch" role="tablist" aria-label="起卦模式">
       <button type="button" class="mode-btn is-active" role="tab" aria-selected="true" data-mode="standard">
         <span class="mode-name">标准摇卦</span><span class="mode-note">六次·逐爻</span>
@@ -73,6 +73,9 @@
       </button>
       <button type="button" class="mode-btn" role="tab" aria-selected="false" data-mode="manual">
         <span class="mode-name">手动设爻</span><span class="mode-note">教学校验</span>
+      </button>
+      <button type="button" class="mode-btn" role="tab" aria-selected="false" data-mode="direct">
+        <span class="mode-name">卦象直查</span><span class="mode-note">手动定卦</span>
       </button>
     </div>
     <p class="mode-hint" id="mode-hint"></p>
@@ -119,6 +122,30 @@
       <div class="cast-actions">
         <button type="button" class="btn btn-primary" id="btn-manual-commit">确认成卦</button>
         <button type="button" class="btn btn-ghost" id="btn-manual-clear">清空设定</button>
+      </div>
+    </div>
+
+    <!-- 卦象直查面板 -->
+    <div class="direct-panel" id="direct-panel" hidden>
+      <p class="manual-tip">直接选择上卦与下卦，组合成六十四卦之一，可选设定动爻（动爻会自动生成变卦）。确认后自动匹配该卦的卦辞、爻辞与释义，适合按图索骥查卦与学习。</p>
+      <div class="direct-pickers">
+        <label class="direct-pick">
+          <span class="dp-label">上卦（外卦）</span>
+          <select id="direct-upper" aria-label="选择上卦"></select>
+        </label>
+        <label class="direct-pick">
+          <span class="dp-label">下卦（内卦）</span>
+          <select id="direct-lower" aria-label="选择下卦"></select>
+        </label>
+      </div>
+      <div class="direct-preview" id="direct-preview"></div>
+      <div class="direct-moving">
+        <span class="dp-label">动爻（可选）</span>
+        <div class="direct-moving-row" id="direct-moving-row"></div>
+      </div>
+      <div class="cast-actions">
+        <button type="button" class="btn btn-primary" id="btn-direct-commit">确认成卦</button>
+        <button type="button" class="btn btn-ghost" id="btn-direct-clear">清空设定</button>
       </div>
     </div>
   </section>
@@ -186,7 +213,7 @@
           <li><b>成爻</b>：少阳、老阳为阳爻；少阴、老阴为阴爻。老阳、老阴为<b>动爻</b>，会发生阴阳转变。</li>
           <li><b>次序</b>：连续摇六次，第一次为「初爻」，依次向上为二、三、四、五爻，第六次为「上爻」，由下而上排列成一卦，即<b>本卦</b>。</li>
           <li><b>变卦</b>：将本卦中的动爻阴阳互换，得到的新卦即<b>变卦</b>。无动爻时不变卦。</li>
-          <li><b>体例</b>：本应用含「标准摇卦／一键成卦／单爻速抽／手动设爻」四种形式，均为铜钱体系的不同操作变体，供学习与校验使用。</li>
+          <li><b>体例</b>：本应用含「标准摇卦／一键成卦／单爻速抽／手动设爻／卦象直查」五种形式。前四种均为铜钱体系的不同操作变体；「卦象直查」为直接指定上、下卦组合成卦的查卦入口，不参与随机取象。</li>
         </ol>
       </div>
     </details>

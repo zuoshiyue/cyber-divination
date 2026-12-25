@@ -16,21 +16,26 @@
     casting: false,
     castTime: null,
     manualBits: [1, 1, 1, 1, 1, 1],
-    manualMoving: []
+    manualMoving: [],
+    directUpper: "乾",
+    directLower: "乾",
+    directMoving: []
   };
 
   var MODE_HINT = {
     standard: "标准模式：每次抛掷三枚铜钱生成一爻，自初爻向上依次摇满六爻，完整记录每爻的正背与阴阳。",
     instant: "一键成卦：一次抛掷生成完整六爻，适合快速取象。",
     single: "单爻速抽：以更快的节奏逐爻抽取，用于快速记录或演示。",
-    manual: "手动设爻：直接指定每一爻的阴阳与是否动爻，用于教学校验与对照理解。"
+    manual: "手动设爻：直接指定每一爻的阴阳与是否动爻，用于教学校验与对照理解。",
+    direct: "卦象直查：直接选择上卦与下卦组合成六十四卦之一，可选设定动爻。确认成卦后自动匹配该卦的卦辞、爻辞与释义，适合按图索骥查卦与学习。"
   };
 
   var MODE_LABEL = {
     standard: "标准摇卦",
     instant: "一键成卦",
     single: "单爻速抽",
-    manual: "手动设爻"
+    manual: "手动设爻",
+    direct: "卦象直查"
   };
 
   /* ------------------ DOM ------------------ */
@@ -52,6 +57,13 @@
   var elManualGrid = $("#manual-grid");
   var elBtnManualCommit = $("#btn-manual-commit");
   var elBtnManualClear = $("#btn-manual-clear");
+  var elDirectPanel = $("#direct-panel");
+  var elDirectUpper = $("#direct-upper");
+  var elDirectLower = $("#direct-lower");
+  var elDirectPreview = $("#direct-preview");
+  var elDirectMovingRow = $("#direct-moving-row");
+  var elBtnDirectCommit = $("#btn-direct-commit");
+  var elBtnDirectClear = $("#btn-direct-clear");
   var elLinesView = $("#lines-view");
   var elResultGrid = $("#result-grid");
   var elTextView = $("#text-view");
@@ -223,9 +235,12 @@
     });
     elModeHint.textContent = MODE_HINT[mode];
     var manual = mode === "manual";
+    var direct = mode === "direct";
     elManualPanel.hidden = !manual;
-    elCastActions.hidden = manual;
+    elDirectPanel.hidden = !direct;
+    elCastActions.hidden = manual || direct;
     if (manual) renderManualGrid();
+    if (direct) renderDirectPanel();
     renderProgress();
   }
 
@@ -247,6 +262,76 @@
         "</div>";
     }
     elManualGrid.innerHTML = html;
+  }
+
+  /* ------------------ 渲染：卦象直查 ------------------ */
+  var directSelectsReady = false;
+
+  function fillDirectSelects() {
+    if (directSelectsReady) return;
+    directSelectsReady = true;
+    var opts = window.TRIGRAMS.list.map(function (t) {
+      return '<option value="' + t.name + '">' + t.symbol + " " + t.name + "（" + t.nature + "）</option>";
+    }).join("");
+    elDirectUpper.innerHTML = opts;
+    elDirectLower.innerHTML = opts;
+  }
+
+  function trigramByName(name) {
+    var list = window.TRIGRAMS.list;
+    for (var i = 0; i < list.length; i++) { if (list[i].name === name) return list[i]; }
+    return list[0];
+  }
+
+  /* 由所选上下卦还原自下而上的阴阳位数组 */
+  function directBits() {
+    var low = trigramByName(state.directLower).key.split("").map(Number);
+    var up = trigramByName(state.directUpper).key.split("").map(Number);
+    return low.concat(up);
+  }
+
+  function renderDirectPreview() {
+    var bits = directBits();
+    var res = E.resolveHexagram(bits);
+    var h = res.hex;
+    elDirectPreview.innerHTML = '<div class="hex-card dp-preview-card">' +
+      '<div class="hex-card-head">' +
+        '<span class="hex-kind">DIRECT · 手动定卦</span>' +
+        (h ? '<span class="hex-no">第 ' + h.id + " 卦</span>" : "") +
+        (h ? '<span class="hex-symbol">' + h.symbol + "</span>" : "") +
+      "</div>" +
+      '<div class="hex-card-body">' +
+        hexGraph(bits, null, false) +
+        '<div class="hex-meta">' +
+          (h
+            ? '<div class="hex-name">' + h.name + '</div><div class="hex-full">' + h.full + "</div>"
+            : '<div class="hex-name">?</div><div class="hex-full">未匹配</div>') +
+          '<div class="hex-trigrams">' +
+            '<span class="trig-chip">上卦 <b>' + res.upper.symbol + " " + res.upper.name + "</b>（" + res.upper.nature + "）</span>" +
+            '<span class="trig-chip">下卦 <b>' + res.lower.symbol + " " + res.lower.name + "</b>（" + res.lower.nature + "）</span>" +
+          "</div>" +
+        "</div>" +
+      "</div>" +
+    "</div>";
+  }
+
+  function renderDirectMoving() {
+    var html = "";
+    for (var i = 5; i >= 0; i--) {
+      var on = state.directMoving.indexOf(i) !== -1;
+      html += '<label class="chk ' + (on ? "is-on" : "") + '" data-pos="' + i + '">' +
+        '<input type="checkbox" ' + (on ? "checked" : "") + " /> " + E.LINE_META[i] +
+        "</label>";
+    }
+    elDirectMovingRow.innerHTML = html;
+  }
+
+  function renderDirectPanel() {
+    fillDirectSelects();
+    elDirectUpper.value = state.directUpper;
+    elDirectLower.value = state.directLower;
+    renderDirectPreview();
+    renderDirectMoving();
   }
 
   /* ------------------ 结果计算与展示 ------------------ */
@@ -554,6 +639,16 @@
       };
     });
     state.mode = item.mode || "standard";
+    /* 直查模式下，把面板选择同步到所载入的卦象 */
+    if (state.mode === "direct") {
+      var lb = state.lines.slice(0, 3).map(function (l) { return l.yang ? 1 : 0; }).join("");
+      var ub = state.lines.slice(3, 6).map(function (l) { return l.yang ? 1 : 0; }).join("");
+      var lt = window.TRIGRAMS.get(lb), ut = window.TRIGRAMS.get(ub);
+      if (lt) state.directLower = lt.name;
+      if (ut) state.directUpper = ut.name;
+      state.directMoving = state.lines.map(function (l, i) { return l.changing ? i : -1; })
+        .filter(function (i) { return i >= 0; });
+    }
     elQuestion.value = item.question || "";
     setMode(state.mode);
     renderLines();
@@ -667,6 +762,16 @@
     toast("已按手动设定成卦");
   }
 
+  function commitDirect() {
+    var bits = directBits();
+    var moving = state.directMoving.slice();
+    state.lines = E.linesFromBits(bits, moving);
+    renderLines();
+    finishCast();
+    var name = state.result && state.result.ben.hex ? state.result.ben.hex.full : "所选卦象";
+    toast("已按「" + name + "」成卦");
+  }
+
   /* 清空当前卦（保留问事） */
   function resetCast(keepQuestion) {
     state.lines = [];
@@ -749,6 +854,32 @@
     state.manualBits = [1, 1, 1, 1, 1, 1];
     state.manualMoving = [];
     renderManualGrid();
+  });
+
+  /* 卦象直查交互 */
+  elDirectUpper.addEventListener("change", function () {
+    state.directUpper = elDirectUpper.value;
+    renderDirectPreview();
+  });
+  elDirectLower.addEventListener("change", function () {
+    state.directLower = elDirectLower.value;
+    renderDirectPreview();
+  });
+  elDirectMovingRow.addEventListener("change", function (ev) {
+    if (!ev.target.matches('input[type="checkbox"]')) return;
+    var box = ev.target.closest(".chk");
+    var pos = parseInt(box.getAttribute("data-pos"), 10);
+    var idx = state.directMoving.indexOf(pos);
+    if (ev.target.checked && idx === -1) state.directMoving.push(pos);
+    if (!ev.target.checked && idx !== -1) state.directMoving.splice(idx, 1);
+    renderDirectMoving();
+  });
+  elBtnDirectCommit.addEventListener("click", commitDirect);
+  elBtnDirectClear.addEventListener("click", function () {
+    state.directUpper = "乾";
+    state.directLower = "乾";
+    state.directMoving = [];
+    renderDirectPanel();
   });
 
   elBtnCopy.addEventListener("click", doCopy);
