@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#05070c" />
+<meta name="description" content="赛博铜钱起卦 · 纯前端三枚铜钱六爻起卦工具，内置六十四卦卦辞爻辞与参考释义，传统文化学习参考。" />
+<title>赛博铜钱起卦 · Cyber Divination</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%2305070c'/%3E%3Ccircle cx='50' cy='50' r='30' fill='none' stroke='%235ff0e0' stroke-width='6'/%3E%3Crect x='38' y='38' width='24' height='24' fill='%23ff3ea5'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="assets/css/main.css" />
+</head>
+<body>
+<div class="bg-layer" aria-hidden="true">
+  <div class="bg-glow bg-glow--cyan"></div>
+  <div class="bg-glow bg-glow--magenta"></div>
+  <div class="bg-grid"></div>
+  <div class="bg-noise"></div>
+  <div class="bg-scan"></div>
+</div>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">☰☷</span>
+      <div class="brand-text">
+        <h1>赛博铜钱起卦</h1>
+        <p class="brand-sub">CYBER&nbsp;·&nbsp;COIN&nbsp;DIVINATION</p>
+      </div>
+    </div>
+    <nav class="header-nav">
+      <button type="button" class="nav-btn" data-scroll="#panel-cast">起卦</button>
+      <button type="button" class="nav-btn" data-scroll="#panel-result">卦象</button>
+      <button type="button" class="nav-btn" data-scroll="#panel-history">记录</button>
+      <button type="button" class="nav-btn" data-scroll="#panel-about">说明</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="app">
+
+  <!-- 问事输入区 -->
+  <section class="panel" id="panel-ask" aria-labelledby="ask-title">
+    <div class="panel-head">
+      <h2 class="panel-title" id="ask-title"><span class="idx">01</span>问事</h2>
+      <span class="panel-tag">QUESTION</span>
+    </div>
+    <p class="panel-desc">静心默想所问之事，写下你此刻真正想请教的问题。此内容仅用于你的记录与保存，不参与任何卦象计算。</p>
+    <label class="field">
+      <span class="field-label">所问之事（可留空）</span>
+      <textarea id="question" rows="2" maxlength="120" placeholder="例：近期项目推进是否顺势？"></textarea>
+    </label>
+    <div class="ask-meta">
+      <span class="meta-chip" id="cast-time-chip">起卦时间：--</span>
+    </div>
+  </section>
+
+  <!-- 起卦模式切换区 -->
+  <section class="panel" id="panel-mode" aria-labelledby="mode-title">
+    <div class="panel-head">
+      <h2 class="panel-title" id="mode-title"><span class="idx">02</span>起卦模式</h2>
+      <span class="panel-tag">MODE</span>
+    </div>
+    <p class="panel-desc">本应用仅采用「三枚铜钱」起卦体系。正面（阳面）记阳，背面记阴；三正为老阳、三背为老阴，老阳老阴为动爻。</p>
+    <div class="mode-switch" id="mode-switch" role="tablist" aria-label="起卦模式">
+      <button type="button" class="mode-btn is-active" role="tab" aria-selected="true" data-mode="standard">
+        <span class="mode-name">标准摇卦</span><span class="mode-note">六次·逐爻</span>
+      </button>
+      <button type="button" class="mode-btn" role="tab" aria-selected="false" data-mode="instant">
+        <span class="mode-name">一键成卦</span><span class="mode-note">六爻一次</span>
+      </button>
+      <button type="button" class="mode-btn" role="tab" aria-selected="false" data-mode="single">
+        <span class="mode-name">单爻速抽</span><span class="mode-note">快速单爻</span>
+      </button>
+      <button type="button" class="mode-btn" role="tab" aria-selected="false" data-mode="manual">
+        <span class="mode-name">手动设爻</span><span class="mode-note">教学校验</span>
+      </button>
+    </div>
+    <p class="mode-hint" id="mode-hint"></p>
+  </section>
+
+  <!-- 铜钱动效区 + 起卦操作 -->
+  <section class="panel panel-cast" id="panel-cast" aria-labelledby="cast-title">
+    <div class="panel-head">
+      <h2 class="panel-title" id="cast-title"><span class="idx">03</span>铜钱起卦</h2>
+      <span class="panel-tag">CASTING</span>
+    </div>
+
+    <div class="cast-stage">
+      <div class="coins" id="coins" aria-hidden="true">
+        <div class="coin" data-coin="0"><span class="coin-face"></span></div>
+        <div class="coin" data-coin="1"><span class="coin-face"></span></div>
+        <div class="coin" data-coin="2"><span class="coin-face"></span></div>
+      </div>
+      <div class="cast-readout" id="cast-readout">
+        <span class="readout-line">等待起卦</span>
+      </div>
+    </div>
+
+    <div class="cast-progress">
+      <div class="progress-label">
+        <span id="progress-text">已完成 0 / 6 爻</span>
+        <span id="progress-next">下一爻：初爻</span>
+      </div>
+      <div class="progress-bar"><i id="progress-fill" style="width:0%"></i></div>
+    </div>
+
+    <div class="cast-actions" id="cast-actions">
+      <button type="button" class="btn btn-primary btn-cast" id="btn-cast">
+        <span class="btn-k">摇卦</span><span class="btn-sub">（第 1 爻）</span>
+      </button>
+      <button type="button" class="btn btn-ghost" id="btn-reset">重置起卦</button>
+      <button type="button" class="btn btn-ghost" id="btn-recast">重新起卦</button>
+    </div>
+
+    <!-- 手动设爻面板 -->
+    <div class="manual-panel" id="manual-panel" hidden>
+      <p class="manual-tip">手动为每一爻设定阴阳与是否动爻，用于教学校验。设定完成后点「确认成卦」。</p>
+      <div class="manual-grid" id="manual-grid"></div>
+      <div class="cast-actions">
+        <button type="button" class="btn btn-primary" id="btn-manual-commit">确认成卦</button>
+        <button type="button" class="btn btn-ghost" id="btn-manual-clear">清空设定</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 六爻记录区 -->
+  <section class="panel" id="panel-lines" aria-labelledby="lines-title">
+    <div class="panel-head">
+      <h2 class="panel-title" id="lines-title"><span class="idx">04</span>六爻记录</h2>
+      <span class="panel-tag">SIX&nbsp;LINES</span>
+    </div>
+    <p class="panel-desc">自上爻至初爻排列。阳爻为实线「▬」，阴爻为断线「▬ ▬」，动爻以霓虹高亮标注（老阳 ○／老阴 ×）。</p>
+    <div class="lines-view" id="lines-view"></div>
+  </section>
+
+  <!-- 本卦 / 变卦展示区 -->
+  <section class="panel" id="panel-result" aria-labelledby="result-title">
+    <div class="panel-head">
+      <h2 class="panel-title" id="result-title"><span class="idx">05</span>本卦 · 变卦</h2>
+      <span class="panel-tag">RESULT</span>
+    </div>
+    <div class="result-grid" id="result-grid">
+      <div class="result-empty" id="result-empty">尚未起卦。完成六爻后，此处将展示本卦与变卦。</div>
+    </div>
+  </section>
+
+  <!-- 卦辞释义区 -->
+  <section class="panel" id="panel-text" aria-labelledby="text-title">
+    <div class="panel-head">
+      <h2 class="panel-title" id="text-title"><span class="idx">06</span>卦辞 · 爻辞</h2>
+      <span class="panel-tag">TEXT</span>
+    </div>
+    <div class="text-view" id="text-view">
+      <p class="text-empty">起卦完成后，此处展示本卦卦辞与各爻爻辞的原文及参考释义。</p>
+    </div>
+    <div class="text-actions">
+      <button type="button" class="btn btn-primary" id="btn-copy">复制卦象结果</button>
+      <button type="button" class="btn btn-ghost" id="btn-save">保存到本地记录</button>
+    </div>
+  </section>
+
+  <!-- 历史记录区 -->
+  <section class="panel" id="panel-history" aria-labelledby="history-title">
+    <div class="panel-head">
+      <h2 class="panel-title" id="history-title"><span class="idx">07</span>历史记录</h2>
+      <span class="panel-tag">HISTORY</span>
+      <button type="button" class="panel-link" id="btn-clear-history">清空全部</button>
+    </div>
+    <p class="panel-desc">记录保存在本机浏览器（localStorage），不会上传到任何服务器。</p>
+    <div class="history-list" id="history-list"></div>
+  </section>
+
+  <!-- 说明区（可折叠） -->
+  <section class="panel panel-about" id="panel-about">
+    <div class="panel-head">
+      <h2 class="panel-title"><span class="idx">08</span>说明</h2>
+      <span class="panel-tag">ABOUT</span>
+    </div>
+
+    <details class="fold" open>
+      <summary>起卦规则说明</summary>
+      <div class="fold-body">
+        <ol class="rule-list">
+          <li><b>用具</b>：三枚铜钱。约定<b>有字一面为正面（阳）</b>，无字一面为背面（阴）。</li>
+          <li><b>取象</b>：每次抛掷三枚铜钱，观其正背组合：三正为「老阳」，两正一背为「少阳」，一正两背为「少阴」，三背为「老阴」。</li>
+          <li><b>成爻</b>：少阳、老阳为阳爻；少阴、老阴为阴爻。老阳、老阴为<b>动爻</b>，会发生阴阳转变。</li>
+          <li><b>次序</b>：连续摇六次，第一次为「初爻」，依次向上为二、三、四、五爻，第六次为「上爻」，由下而上排列成一卦，即<b>本卦</b>。</li>
+          <li><b>变卦</b>：将本卦中的动爻阴阳互换，得到的新卦即<b>变卦</b>。无动爻时不变卦。</li>
+          <li><b>体例</b>：本应用含「标准摇卦／一键成卦／单爻速抽／手动设爻」四种形式，均为铜钱体系的不同操作变体，供学习与校验使用。</li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="fold">
+      <summary>卦象基础介绍</summary>
+      <div class="fold-body">
+        <p>《周易》以阴阳两爻为基本符号，三爻组成一「卦」（八卦），六爻组成一「重卦」（六十四卦）。</p>
+        <div class="trigram-grid" id="trigram-grid"></div>
+        <p class="fold-note">六十四卦每卦含卦画、卦辞（总纲）与六条爻辞（各爻的说明）。六爻次序自下而上：初、二、三、四、五、上。</p>
+      </div>
+    </details>
+
+    <details class="fold">
+      <summary>多动爻的解读差异说明</summary>
+      <div class="fold-body">
+        <p>当一卦中出现两个及以上动爻时，传统不同流派对「以何爻为主、如何取变」的看法并不统一（常见有以本卦不定爻、以变卦为主、按动爻数量取用中爻/上爻等说法）。本应用<b>不作唯一化解读</b>，仅完整呈现本卦、变卦与全部爻辞，供你自行参照不同体例。</p>
+      </div>
+    </details>
+
+    <details class="fold">
+      <summary>免责声明</summary>
+      <div class="fold-body disclaimer">
+        <p>本应用为<b>中国传统文化学习与娱乐参考工具</b>，所有卦辞、爻辞及释义仅作文化阅读与知识了解之用。</p>
+        <p>内容<b>不构成任何决策指引、预测结论或专业建议</b>（包括但不限于医疗、法律、财务、人生规划）。请理性看待，重要事项请以现实依据与专业人士意见为准。</p>
+        <p>古老的卦辞文辞简奥，释义为现代视角的通俗转述，可能存在理解差异，欢迎以原典为准。</p>
+      </div>
+    </details>
+  </section>
+
+  <footer class="site-footer">
+    <p>赛博铜钱起卦 · 纯前端静态站点 · 数据全部在本地计算</p>
+    <p class="footer-dim">传统文化学习参考 · 不构成任何决策指引</p>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/js/data/trigrams.js"></script>
+<script src="assets/js/data/hexagrams.js"></script>
+<script src="assets/js/engine.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
