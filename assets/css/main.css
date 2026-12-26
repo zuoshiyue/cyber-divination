@@ -277,10 +277,11 @@ textarea:focus {
 }
 .coin::before {
   content: ""; position: absolute; inset: 0; margin: auto;
-  width: 20px; height: 20px;
-  background: var(--bg-0);
-  border: 1px solid rgba(70, 50, 22, 0.9);
-  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.9);
+  width: 26px; height: 26px;
+  border-radius: 3px;
+  background: radial-gradient(circle at 50% 42%, #0c1725, #04070d 72%);
+  border: 1px solid rgba(126, 98, 48, 0.95);
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.95), 0 0 0 2px rgba(60, 42, 18, 0.35);
 }
 .coin::after {
   content: ""; position: absolute; inset: 6px;
@@ -288,17 +289,18 @@ textarea:focus {
   border: 1px dashed rgba(80, 58, 26, 0.5);
 }
 .coin-face {
-  position: absolute; inset: 0;
+  position: absolute; inset: 0; z-index: 2;
   display: flex; align-items: center; justify-content: center;
-  font-family: var(--font-display); font-size: 15px; font-weight: 700;
-  color: rgba(60, 40, 12, 0.9);
-  transform: translateY(-1px);
+  font-family: var(--font-display); font-size: 17px; font-weight: 700; line-height: 1;
+  color: #fff3d6;
+  text-shadow: 0 0 9px rgba(255, 207, 107, 0.95), 0 1px 2px rgba(0, 0, 0, 0.95);
   pointer-events: none;
 }
 .coin.is-flipping { animation: coinFlip 0.42s cubic-bezier(0.5, 0, 0.5, 1) infinite; }
 .coin.is-heads { box-shadow: inset 0 0 0 3px rgba(90, 66, 30, 0.55), 0 0 16px rgba(255, 207, 107, 0.55), 0 8px 18px -8px rgba(0, 0, 0, 0.9); }
-.coin.is-tails { filter: brightness(0.72) saturate(0.6); }
-.coin.is-tails .coin-face { color: rgba(70, 50, 24, 0.55); }
+.coin.is-tails { filter: brightness(0.88) saturate(0.85); }
+.coin.is-heads .coin-face { color: #fff3d6; text-shadow: 0 0 10px rgba(255, 207, 107, 0.95), 0 1px 2px rgba(0, 0, 0, 0.95); }
+.coin.is-tails .coin-face { color: #dcfaff; text-shadow: 0 0 10px rgba(95, 240, 224, 0.95), 0 1px 2px rgba(0, 0, 0, 0.95); }
 
 @keyframes coinFlip {
   0%   { transform: rotateX(0)   translateY(0)   scale(1); }
@@ -619,7 +621,8 @@ textarea:focus {
   .mode-switch { grid-template-columns: repeat(4, 1fr); }
   .result-grid { grid-template-columns: 1fr 1fr; }
   .coin { width: 74px; height: 74px; }
-  .coin::before { width: 24px; height: 24px; }
+  .coin::before { width: 30px; height: 30px; }
+  .coin-face { font-size: 19px; }
   .trigram-grid { grid-template-columns: repeat(8, 1fr); }
   .manual-row .m-name { width: 60px; }
 }
@@ -634,7 +637,8 @@ textarea:focus {
   .brand-sub { letter-spacing: 0.18em; }
   .header-nav .nav-btn { padding: 6px 8px; font-size: 12px; }
   .coin { width: 54px; height: 54px; }
-  .coin::before { width: 17px; height: 17px; }
+  .coin::before { width: 22px; height: 22px; }
+  .coin-face { font-size: 15px; }
   .hex-graph .g-line { width: 74px; }
   .hex-name { font-size: 22px; }
 }
